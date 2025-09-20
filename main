@@ -1,0 +1,142 @@
+import java.util.Scanner;
+
+public class App {
+
+     // returns the ASCII value of the difference between the value of the char c and 'A' in ASCII
+    private static int charToNum(char c) {
+        return Character.toUpperCase(c) - 'A';
+    }
+
+    // gets the base value of 'A' (65) then add it to n (which is si cipherValue) then returns as char
+    private static char numToChar(int n, boolean isLower) {
+        return (char) ((isLower ? 'a' : 'A') + n);
+    }
+
+    public static String encrypt(String plaintext, int key) {
+        // uses StringBuilder for efficiency and flexibility in string manipulation
+        StringBuilder ciphertext = new StringBuilder();
+
+        // making the horizontal row (stringBuilder are blanks for foramt)
+        StringBuilder rowPlaintext = new StringBuilder("    ");
+        StringBuilder rowPlainValue = new StringBuilder("    ");
+        StringBuilder rowKey = new StringBuilder("    ");
+        StringBuilder rowCipherValue = new StringBuilder("    ");
+        StringBuilder rowCipherText = new StringBuilder("    ");
+
+        int currentKey = ((key % 26) + 26) % 26; 
+        //key is modulo to 26 to ensure that it is in range, plus 26 incase the key is negative then modulo 26 again
+
+        for (int i = 0; i < plaintext.length(); i++) {
+            char ch = plaintext.charAt(i);
+
+            // adds the character to the ciphertext StringBuilder
+            if (!Character.isLetter(ch)) {
+                ciphertext.append(ch);
+                rowPlaintext.append("    ");
+                rowPlainValue.append("    ");
+                rowKey.append("    ");
+                rowCipherValue.append("    ");
+                rowCipherText.append("    ");
+                continue; 
+            }
+
+            //getting the values per rows
+            boolean isLower = Character.isLowerCase(ch);
+            int plaintextVal = charToNum(ch);
+
+            int cipherVal = (plaintextVal + currentKey) % 26;       
+            char c = numToChar(cipherVal, isLower); 
+
+            ciphertext.append(c);
+
+            // insertss the values in the table form with format for more readavility
+            rowPlaintext.append(String.format("%-4c", Character.toUpperCase(ch)));
+            rowPlainValue.append(String.format("%-4d", plaintextVal));
+            rowKey.append(String.format("%-4d", currentKey));
+            rowCipherValue.append(String.format("%-4d", cipherVal));
+            rowCipherText.append(String.format("%-4c", Character.toUpperCase(c)));
+
+            // assign the plaintext value to the next key (autokey logic)
+            currentKey = plaintextVal;
+        }
+
+        System.out.println(rowPlaintext);
+        System.out.println(rowPlainValue);
+        System.out.println(rowKey);
+        System.out.println(rowCipherValue);
+        System.out.println(rowCipherText);
+
+        return ciphertext.toString(); 
+        // returns StringBuildeer ciphertext as String
+    }
+    // same logic but vice versa
+    public static String decrypt(String ciphertext, int key) {
+        StringBuilder plaintext = new StringBuilder();
+
+        StringBuilder rowCipherText = new StringBuilder("    ");
+        StringBuilder rowCipherValue = new StringBuilder("    ");
+        StringBuilder rowKey = new StringBuilder("    ");
+        StringBuilder rowPlainValue = new StringBuilder("    ");
+        StringBuilder rowPlaintext = new StringBuilder("    ");
+        
+        int currentKey = ((key % 26) + 26) % 26;
+
+        for (int i = 0; i < ciphertext.length(); i++) {
+            char ch = ciphertext.charAt(i);
+
+            if (!Character.isLetter(ch)) {
+                plaintext.append(ch);
+                rowCipherText.append("    ");
+                rowCipherValue.append("    ");
+                rowKey.append("    ");
+                rowPlainValue.append("    ");
+                rowPlaintext.append("    ");
+                continue; 
+            }
+
+            boolean isLower = Character.isLowerCase(ch);
+            int cipherVal = charToNum(ch);
+
+            int k = currentKey;
+            int plaintextVal = (cipherVal - k + 26) % 26;
+            char p = numToChar(plaintextVal, isLower);
+
+            plaintext.append(p);
+
+            rowCipherText.append(String.format("%-4c", Character.toUpperCase(ch)));
+            rowCipherValue.append(String.format("%-4d", cipherVal));
+            rowKey.append(String.format("%-4d", k));
+            rowPlainValue.append(String.format("%-4d", plaintextVal));
+            rowPlaintext.append(String.format("%-4c", Character.toUpperCase(p)));
+
+            currentKey = plaintextVal;
+        }
+
+        System.out.println(rowCipherText);
+        System.out.println(rowCipherValue);
+        System.out.println(rowKey);
+        System.out.println(rowPlainValue);
+        System.out.println(rowPlaintext);
+
+        return plaintext.toString();
+    }   
+    public static void main(String[] args) throws Exception {
+        Scanner sc = new Scanner(System.in);
+
+        System.out.print("Enter plaintext: ");
+        String plaintext = sc.nextLine();
+        
+        System.out.print("Input key: ");
+        int key = sc.nextInt();
+
+        System.out.println("\n ==ENCRYPTION== \n ");
+        String encrypted = encrypt(plaintext, key);
+        System.out.println("\nEncrypted Text: " + encrypted);
+
+        System.out.println("\n ==DECRYPTION== \n");
+        String decrypted = decrypt(encrypted, key);
+        System.out.println("\nDecrypted Text: " + decrypted);
+
+        sc.close();
+    }
+}
